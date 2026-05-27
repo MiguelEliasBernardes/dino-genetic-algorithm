@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dino Evolution - Algoritmo Genético</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <i class="fa-solid fa-dna neon-pulse"></i>
+        <h1>Dino<span>Evolution</span></h1>
+      </div>
+      <div class="badge">Algoritmo Genético - Inteligência Artificial</div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Sidebar de Controles -->
+      <aside class="controls-sidebar glass-panel">
+        <h2 class="section-title"><i class="fa-solid fa-sliders"></i> Painel de Controle</h2>
+        
+        <div class="control-group">
+          <label>Modo de Jogo</label>
+          <div class="toggle-container">
+            <button id="btn-manual" class="toggle-btn"><i class="fa-solid fa-keyboard"></i> Manual</button>
+            <button id="btn-ai" class="toggle-btn active"><i class="fa-solid fa-brain"></i> IA Treinamento</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-with-val">
+            <label for="speed-slider"><i class="fa-solid fa-gauge-high"></i> Velocidade da Simulação</label>
+            <span id="speed-val" class="badge-val">1x</span>
+          </div>
+          <input type="range" id="speed-slider" min="1" max="10" value="1" step="1">
+          <div class="slider-ticks">
+            <span>1x</span>
+            <span>5x</span>
+            <span>10x</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-with-val">
+            <label for="mutation-slider"><i class="fa-solid fa-bezier-curve"></i> Taxa de Mutação</label>
+            <span id="mutation-val" class="badge-val">5%</span>
+          </div>
+          <input type="range" id="mutation-slider" min="0" max="50" value="5" step="1">
+          <div class="slider-ticks">
+            <span>0%</span>
+            <span>25%</span>
+            <span>50%</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="label-with-val">
+            <label for="pop-slider"><i class="fa-solid fa-users"></i> Tamanho da População</label>
+            <span id="pop-val" class="badge-val">150</span>
+          </div>
+          <input type="range" id="pop-slider" min="10" max="300" value="150" step="10">
+          <div class="slider-ticks">
+            <span>10</span>
+            <span>150</span>
+            <span>300</span>
+          </div>
+        </div>
+
+        <div class="actions-group">
+          <button id="btn-pause" class="btn btn-secondary"><i class="fa-solid fa-pause"></i> Pausar</button>
+          <button id="btn-restart" class="btn btn-danger"><i class="fa-solid fa-rotate-left"></i> Reiniciar</button>
+          <button id="btn-skip" class="btn btn-primary"><i class="fa-solid fa-forward-step"></i> Pular Geração</button>
+        </div>
+
+        <div class="instruction-box">
+          <h3><i class="fa-solid fa-circle-info"></i> Instruções</h3>
+          <p class="ai-instruct">A IA está aprendendo a desviar de obstáculos usando sensores de distância e altura. Apenas os dinossauros que correm mais longe repassam seus genes!</p>
+          <p class="manual-instruct hidden">Use <strong>Seta Para Cima</strong> ou <strong>Espaço</strong> para Pular. Use <strong>Seta Para Baixo</strong> para Agachar.</p>
+        </div>
+      </aside>
+
+      <!-- Área de Jogo Principal -->
+      <main class="game-viewport">
+        <!-- Barra de Estatísticas rápidas -->
+        <div class="stats-bar glass-panel">
+          <div class="stat-card">
+            <span class="stat-label">Geração</span>
+            <span id="stat-gen" class="stat-value">1</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Vivos</span>
+            <span id="stat-alive" class="stat-value">150/150</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Score Atual</span>
+            <span id="stat-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Recorde Histórico</span>
+            <span id="stat-highscore" class="stat-value">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Velocidade Jogo</span>
+            <span id="stat-gamespeed" class="stat-value">6.0 px/s</span>
+          </div>
+        </div>
+
+        <!-- Canvas do Jogo -->
+        <div class="canvas-wrapper glass-panel">
+          <canvas id="game-canvas" width="850" height="300"></canvas>
+          <div id="game-overlay" class="hidden">
+            <div class="overlay-content">
+              <h2 id="overlay-title">Pausado</h2>
+              <p id="overlay-subtitle">Clique em Continuar para retomar a simulação.</p>
+              <button id="btn-overlay-action" class="btn btn-primary">Continuar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visualizadores inferiores -->
+        <div class="visualizer-grid">
+          <!-- Visualizador da Rede Neural -->
+          <div class="visualizer-card glass-panel">
+            <h3 class="panel-subtitle"><i class="fa-solid fa-network-wired"></i> Rede Neural do Melhor Dino</h3>
+            <div class="nn-canvas-container">
+              <canvas id="nn-canvas" width="400" height="240"></canvas>
+            </div>
+          </div>
+
+          <!-- Histórico de Evolução -->
+          <div class="visualizer-card glass-panel">
+            <h3 class="panel-subtitle"><i class="fa-solid fa-chart-line"></i> Evolução das Gerações</h3>
+            <div class="chart-canvas-container">
+              <canvas id="chart-canvas" width="400" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="brain.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
